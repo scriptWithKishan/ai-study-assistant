@@ -1,30 +1,24 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-*.egg-info/
-.pytest_cache/
-
-# Environment variables
-.env
-.env.local
-
-# Storage & Databases
-storage/uploads/*
-!storage/uploads/.gitkeep
-storage/chroma_db/*
-!storage/chroma_db/.gitkeep
-storage/*.db
-storage/*.sqlite*
-
-# Node / Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.vite/
-
 # OS / IDE
 .DS_Store
 .vscode/
 .idea/
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+
+# Secrets & local data
+.env
+.env.local
+data/
+*.db
+*.sqlite*

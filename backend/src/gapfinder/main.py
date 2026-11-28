@@ -1,0 +1,86 @@
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+from gapfinder import __version__
+from gapfinder.config import settings
+from gapfinder.logging_config import configure_logging
+
+configure_logging(settings.log_level)
+logger = logging.getLogger("gapfinder.main")
+
+
+class HealthResponse(BaseModel):
+    status: str
+    service: str
+    version: str
+    environment: str
+
+
+class ReadyResponse(BaseModel):
+    status: str
+    data_dir_ready: bool
+    chroma_dir_ready: bool
+    upload_dir_ready: bool
+    llm_configured: bool
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    settings.ensure_directories()
+    logger.info("GapFinder AI backend starting (env=%s)", settings.app_env)
+    yield
+    logger.info("GapFinder AI backend shutting down")
+
+
+app = FastAPI(
+    title=settings.app_name,
+    version=__version__,
+    description="Diagnostic AI study assistant with strict Stage A/B RAG separation.",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.allowed_origins_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/healthz", response_model=HealthResponse, tags=["System"])
+async def healthz() -> HealthResponse:
+    return HealthResponse(
+        status="ok",
+        service="gapfinder-api",
+        version=__version__,
+        environment=settings.app_env,
+    )
+
+
+@app.get("/readyz", response_model=ReadyResponse, tags=["System"])
+async def readyz() -> JSONResponse | ReadyResponse:
+    db_ready = settings.resolved_db_dir.is_dir()
+    chroma_ready = settings.resolved_chroma_dir.is_dir()
+    upload_ready = settings.resolved_upload_dir.is_dir()
+    all_ready = db_ready and chroma_ready and upload_ready
+
+    payload = ReadyResponse(
+        status="ready" if all_ready else "not_ready",
+        data_dir_ready=db_ready,
+        chroma_dir_ready=chroma_ready,
+        upload_dir_ready=upload_ready,
+        llm_configured=bool(settings.gemini_api_key.strip()),
+    )
+    if not all_ready:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content=payload.model_dump(),
+        )
+    return payload
