@@ -2,15 +2,22 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, status
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from gapfinder import __version__
+from gapfinder.api.v1 import api_v1_router
+from gapfinder.auth.cookies import validate_cookie_settings
+from gapfinder.auth.security import validate_jwt_secret_settings
 from gapfinder.config import settings
-from gapfinder.db import dispose_engine
+from gapfinder.db import AsyncSessionLocal, dispose_engine
 from gapfinder.logging_config import configure_logging
+from gapfinder.rag.chroma_store import ChromaStore
+from gapfinder.rag.embeddings import build_embedding_provider
+from gapfinder.rag.errors import RagError
+from gapfinder.services.ingestion_service import run_startup_reconciliation
 
 configure_logging(settings.log_level)
 logger = logging.getLogger("gapfinder.main")
@@ -32,9 +39,24 @@ class ReadyResponse(BaseModel):
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    validate_jwt_secret_settings(settings)
+    validate_cookie_settings(settings)
     settings.ensure_directories()
     logger.info("GapFinder AI backend starting (env=%s)", settings.app_env)
+
+    app.state.session_factory = AsyncSessionLocal
+    app.state.embedding_provider = build_embedding_provider()
+    store: ChromaStore | None = None
+    try:
+        store = ChromaStore(settings.resolved_chroma_dir)
+        app.state.chroma_store = store
+        await run_startup_reconciliation(AsyncSessionLocal, store)
+        logger.info("ChromaDB store initialized and startup reconciliation complete")
+    except Exception:
+        logger.exception("ChromaDB startup initialization/reconciliation failed")
+        app.state.chroma_store = store
+
     yield
     await dispose_engine()
     logger.info("GapFinder AI backend shutting down")
@@ -54,6 +76,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(api_v1_router)
+
+
+@app.exception_handler(RagError)
+async def _rag_error_handler(_request: Request, exc: RagError) -> JSONResponse:
+    return JSONResponse(status_code=exc.status_code, content=exc.to_payload())
 
 
 @app.get("/healthz", response_model=HealthResponse, tags=["System"])

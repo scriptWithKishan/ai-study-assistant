@@ -43,3 +43,17 @@ Structure the app around the closed-loop diagnostic cycle:
 - **Accessibility:**
   - Use semantic landmarks (`<aside>`, `<header>`, `<main>`, `<nav>`), `aria-current="page"` on active nav links, `aria-label` on icon-only buttons, and `focus-visible:outline-2 focus-visible:outline-brand`.
 - **Testing Gate:** Every UI change must pass `npm run typecheck`, `npm run test` (Vitest + Testing Library), and `npm run build`.
+
+## 5. Authentication & Workspace Switcher Layout Standards
+Follow [docs/AUTH_UI_SPEC.md](../../../docs/AUTH_UI_SPEC.md) for Phase 1.2+ auth and multi-subject UI:
+- **Split-Panel Diagnostic Auth (`/login`, `/register`):** Use a `lg:grid-cols-12` split layout pairing a diagnostic showcase panel (Study Doctor loop, Weak/Medium/Strong sample snapshot + citation pill, grounded trust cues) with a crisp form card (`email`, `password` with `aria-pressed` show/hide toggle, `full_name` on register), inline validation + `role="alert"` error banners, and a prominent **"Try Demo Student"** quick-launch card. Collapse gracefully to a form-first single column on mobile.
+- **Safe Relative Redirect Validation:** Validate `?redirect=` strictly before post-login navigation—allow only relative single-slash paths (`/...`), rejecting `//`, `/\`, protocol schemes (`http:`, `javascript:`, `data:`), and auth route loops (`/login`, `/register`), defaulting to `/`.
+- **Demo Account & Reset Clarity:** Clearly badge demo sessions (`DEMO`), isolate active-subject `localStorage` keys per `user.id`, and require a two-step inline confirmation before calling `POST /api/v1/auth/demo/reset`, followed by `aria-live="polite"` feedback and workspace query invalidation.
+- **Subject Switcher & Modal Focus Trapping:** Replace static subject labels in `AppShell` with an accessible switcher (`aria-expanded`, `Escape`/outside-click close) paired with `/subjects` management cards (`exam_date` countdown + `daily_study_minutes` in `tabular-nums`). `SubjectFormModal` must trap `Tab`/`Shift+Tab` focus inside `role="dialog"`, close on `Escape`, and restore focus to its trigger element on close.
+
+## 6. Document Upload, Job Polling & Error Guidance UI Patterns
+Follow [docs/MATERIALS_UI_SPEC.md](../../../docs/MATERIALS_UI_SPEC.md) for Phase 2+ document ingestion views (`/materials`, `/subjects/:subjectId/materials`):
+- **Categorized Intake & Pre-Flight Validation:** Present `syllabus`, `notes`, and `past_paper` as an accessible `role="radiogroup"` explaining each category's downstream role (Topic Map, Grounded Quiz/Chat, Exam Weightage). Pair a keyboard-activatable `.pdf`/`.txt` dropzone (`25 MB`, `300 pages` guidance) with client-side pre-flight checks before posting `FormData`.
+- **Dual-Store Status & Bounded Polling:** Render separate **Ingestion** and **Chroma Sync** status pills (`text + color`, never color alone) alongside `tabular-nums` page/chunk counts and an accessible `role="progressbar"` (`aria-valuenow`, `current_step`) while `PENDING`/`INGESTING`. Poll `GET /api/v1/jobs/{job_id}` only for active jobs and invalidate `["documents", subjectId]` on terminal states.
+- **Actionable Error Guidance & Safe Deletes:** Map `ERROR_DUPLICATE_DOCUMENT` (`409`), `ERROR_SCANNED_PDF_UNSUPPORTED`, `ERROR_FILE_TOO_LARGE`, `ERROR_PAGE_LIMIT_EXCEEDED`, and `ERROR_INVALID_FILE_TYPE` to plain-language remediation banners (`role="alert"`). Provide **Retry Ingestion** on retryable failures and an inline 2-step **Delete** confirmation (never `window.confirm`).
+
