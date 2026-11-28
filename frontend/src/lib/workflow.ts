@@ -26,7 +26,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     stepNumber: 1,
     title: "Study Materials & Ingestion",
     subtitle: "Upload syllabus, lecture notes, and past exam papers",
-    phaseLabel: "Phase 2 Target",
+    phaseLabel: "Phase 2 Active",
   },
   {
     path: "/topics",
@@ -75,6 +75,17 @@ export const NAV_ITEMS: NavItemConfig[] = [
   },
 ];
 
+const EXTRA_ROUTE_ITEMS: NavItemConfig[] = [
+  {
+    path: "/subjects",
+    label: "Subjects",
+    shortLabel: "Subjects",
+    title: "My Subjects",
+    subtitle: "Manage course workspaces, exam dates, and daily study budgets",
+    phaseLabel: "Phase 1.2 Active",
+  },
+];
+
 const NOT_FOUND_NAV_ITEM: NavItemConfig = {
   path: "*",
   label: "Not Found",
@@ -86,7 +97,17 @@ const NOT_FOUND_NAV_ITEM: NavItemConfig = {
 
 export function getNavItemForPath(pathname: string): NavItemConfig {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  const exact = NAV_ITEMS.find((item) => item.path === normalized);
+
+  if (/^\/subjects\/[^/]+\/materials$/.test(normalized)) {
+    const materialsItem = NAV_ITEMS.find((item) => item.path === "/materials");
+    if (materialsItem) {
+      return materialsItem;
+    }
+  }
+
+  const exact =
+    NAV_ITEMS.find((item) => item.path === normalized) ??
+    EXTRA_ROUTE_ITEMS.find((item) => item.path === normalized);
   if (exact) {
     return exact;
   }

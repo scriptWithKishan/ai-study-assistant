@@ -27,6 +27,13 @@ class Settings(BaseSettings):
     gemini_flash_model: str = "gemini-3.6-flash"
     gemini_reasoning_model: str = "gemini-3.8-flash"
     gemini_embedding_model: str = "models/gemini-embedding-001"
+    gemini_embedding_dimensions: int = 768
+    gemini_embedding_batch_size: int = 100
+    gemini_embedding_rpm: int = 600
+    gemini_embedding_max_attempts: int = 5
+
+    max_upload_bytes: int = 25 * 1024 * 1024
+    max_pdf_pages: int = 300
 
     model_config = SettingsConfigDict(
         env_file=str(BACKEND_DIR / ".env"),
