@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from gapfinder import __version__
 from gapfinder.config import settings
+from gapfinder.db import dispose_engine
 from gapfinder.logging_config import configure_logging
 
 configure_logging(settings.log_level)
@@ -35,6 +36,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     settings.ensure_directories()
     logger.info("GapFinder AI backend starting (env=%s)", settings.app_env)
     yield
+    await dispose_engine()
     logger.info("GapFinder AI backend shutting down")
 
 
@@ -66,9 +68,18 @@ async def healthz() -> HealthResponse:
 
 @app.get("/readyz", response_model=ReadyResponse, tags=["System"])
 async def readyz() -> JSONResponse | ReadyResponse:
-    db_ready = settings.resolved_db_dir.is_dir()
-    chroma_ready = settings.resolved_chroma_dir.is_dir()
-    upload_ready = settings.resolved_upload_dir.is_dir()
+    try:
+        db_ready = settings.resolved_db_dir.is_dir()
+    except OSError:
+        db_ready = False
+    try:
+        chroma_ready = settings.resolved_chroma_dir.is_dir()
+    except OSError:
+        chroma_ready = False
+    try:
+        upload_ready = settings.resolved_upload_dir.is_dir()
+    except OSError:
+        upload_ready = False
     all_ready = db_ready and chroma_ready and upload_ready
 
     payload = ReadyResponse(
