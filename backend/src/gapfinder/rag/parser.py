@@ -51,9 +51,7 @@ def sanitize_text(raw_text: str) -> str:
     text = unicodedata.normalize("NFKC", raw_text or "")
     text = text.translate(ZERO_WIDTH_TRANSLATION)
     # Keep newlines/tabs; drop every other Unicode control/format character.
-    text = "".join(
-        ch for ch in text if ch in {"\n", "\t"} or unicodedata.category(ch)[0] != "C"
-    )
+    text = "".join(ch for ch in text if ch in {"\n", "\t"} or unicodedata.category(ch)[0] != "C")
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"[ \t]+\n", "\n", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
@@ -122,10 +120,7 @@ def _format_table_rows(rows: list[list[str | None]]) -> str:
         return ""
     width = max(len(row) for row in rows)
     normalized = [
-        [
-            ("" if cell is None else " ".join(str(cell).split()).replace("|", "\\|"))
-            for cell in row
-        ]
+        [("" if cell is None else " ".join(str(cell).split()).replace("|", "\\|")) for cell in row]
         + [""] * (width - len(row))
         for row in rows
     ]

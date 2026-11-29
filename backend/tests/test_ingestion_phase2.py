@@ -202,10 +202,14 @@ async def _upload(
 
 
 def _long_notes_text() -> str:
-    return "# Chapter 1: Thermodynamics\n\n" + (
-        "The first law of thermodynamics states that energy is conserved. "
-        "Heat and work are path-dependent energy transfers between a system and its surroundings. "
-    ) * 180
+    return (
+        "# Chapter 1: Thermodynamics\n\n"
+        + (
+            "The first law of thermodynamics states that energy is conserved. "
+            "Heat and work are path-dependent energy transfers between a system and its surroundings. "
+        )
+        * 180
+    )
 
 
 def _past_paper_text() -> str:
@@ -319,9 +323,7 @@ async def test_validator_pdf_page_limit_and_uuid_storage(tmp_path: Path) -> None
     assert upload.doc_type == "notes"
     assert upload.page_count == 1
 
-    stored = await store_document_file(
-        upload, subject_id="subject-uuid", upload_root=tmp_path
-    )
+    stored = await store_document_file(upload, subject_id="subject-uuid", upload_root=tmp_path)
     assert stored == (tmp_path / "subject-uuid" / "doc-uuid.txt").resolve()
     assert stored.read_bytes() == b"# Heading\n\nValid UTF-8 notes."
 
@@ -626,13 +628,9 @@ async def test_cross_user_idor_isolation_returns_404(env: IngestEnv) -> None:
 
         await _register(client_b, "intruder@example.com")
 
-        assert (
-            await client_b.get(f"/api/v1/subjects/{subject_id}/documents")
-        ).status_code == 404
+        assert (await client_b.get(f"/api/v1/subjects/{subject_id}/documents")).status_code == 404
         assert (await client_b.get(f"/api/v1/jobs/{job_id}")).status_code == 404
-        assert (
-            await client_b.post(f"/api/v1/documents/{document_id}/retry")
-        ).status_code == 404
+        assert (await client_b.post(f"/api/v1/documents/{document_id}/retry")).status_code == 404
         assert (await client_b.delete(f"/api/v1/documents/{document_id}")).status_code == 404
         assert (
             await _upload(
@@ -819,9 +817,7 @@ async def test_upload_validation_error_codes_via_api(env: IngestEnv) -> None:
         await _register(client, "validation@example.com")
         subject_id = await _create_subject(client, "Validation")
 
-        empty = await _upload(
-            client, subject_id, filename="empty.txt", data=b"", doc_type="notes"
-        )
+        empty = await _upload(client, subject_id, filename="empty.txt", data=b"", doc_type="notes")
         assert empty.status_code == 400
         assert empty.json()["code"] == ERROR_EMPTY_FILE
 
@@ -942,11 +938,7 @@ async def test_safe_subject_deletion_purges_chroma_and_upload_dir(env: IngestEnv
         async with env.session_factory() as session:
             assert await session.get(Subject, subject_id) is None
             docs = (
-                (
-                    await session.execute(
-                        select(Document).where(Document.subject_id == subject_id)
-                    )
-                )
+                (await session.execute(select(Document).where(Document.subject_id == subject_id)))
                 .scalars()
                 .all()
             )
@@ -1078,9 +1070,7 @@ async def test_startup_reconciliation_marks_stale_purges_deleting_and_orphans(
             filename="vector.txt",
         )
 
-    await run_startup_reconciliation(
-        env.session_factory, env.store, upload_root=env.upload_root
-    )
+    await run_startup_reconciliation(env.session_factory, env.store, upload_root=env.upload_root)
 
     async with env.session_factory() as session:
         interrupted = await session.get(Document, interrupted_doc_id)
@@ -1395,4 +1385,3 @@ async def test_concurrent_document_delete_returns_404_without_stale_data_error(
                 upload_root=env.upload_root,
             )
         assert exc.value.status_code == 404
-

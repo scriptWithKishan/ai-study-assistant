@@ -38,8 +38,7 @@ def _ensure_primitive(key: str, value: Any) -> Primitive:
         raise ValueError(f"Chroma metadata field {key!r} must not be None")
     if not isinstance(value, PRIMITIVE_TYPES):
         raise TypeError(
-            f"Chroma metadata field {key!r} must be str/int/float/bool, "
-            f"got {type(value).__name__}"
+            f"Chroma metadata field {key!r} must be str/int/float/bool, got {type(value).__name__}"
         )
     return value
 
@@ -256,5 +255,27 @@ class ChromaStore:
             raise RagError(
                 ERROR_CHROMA_UNAVAILABLE,
                 "Failed to count vectors in ChromaDB.",
+                status_code=503,
+            ) from exc
+
+    async def query_chunks(
+        self,
+        query_embedding: Sequence[float],
+        *,
+        n_results: int = 10,
+        where: ChromaWhere | None = None,
+    ) -> dict[str, Any]:
+        try:
+            return await run_in_threadpool(
+                self._collection.query,
+                query_embeddings=[list(query_embedding)],
+                n_results=n_results,
+                where=where,
+                include=["documents", "metadatas", "distances"],
+            )
+        except Exception as exc:
+            raise RagError(
+                ERROR_CHROMA_UNAVAILABLE,
+                "Failed to query vectors from ChromaDB.",
                 status_code=503,
             ) from exc

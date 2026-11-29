@@ -103,6 +103,7 @@ export function useCurrentUser() {
     },
     retry: false,
     staleTime: 5 * 60_000,
+    networkMode: "always",
   });
 }
 

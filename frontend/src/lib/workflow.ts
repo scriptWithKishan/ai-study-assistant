@@ -17,7 +17,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     shortLabel: "Overview",
     title: "Diagnostic Workspace Overview",
     subtitle: "Closed-loop Study Doctor workflow & system readiness",
-    phaseLabel: "Phase 0 Active",
+    phaseLabel: "Workspace",
   },
   {
     path: "/materials",
@@ -26,7 +26,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     stepNumber: 1,
     title: "Study Materials & Ingestion",
     subtitle: "Upload syllabus, lecture notes, and past exam papers",
-    phaseLabel: "Phase 2 Active",
+    phaseLabel: "Step 1",
   },
   {
     path: "/topics",
@@ -35,7 +35,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     stepNumber: 2,
     title: "Syllabus Topic Map & Weightage",
     subtitle: "Hierarchical syllabus tree with past-paper exam weightages",
-    phaseLabel: "Phase 3 Target",
+    phaseLabel: "Step 2",
   },
   {
     path: "/quiz",
@@ -44,7 +44,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     stepNumber: 3,
     title: "Grounded Diagnostic Quiz",
     subtitle: "Stage A retrieval + Stage B constrained MCQs & rubric short-answer",
-    phaseLabel: "Phase 4–5 Target",
+    phaseLabel: "Step 3",
   },
   {
     path: "/gap-report",
@@ -53,7 +53,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     stepNumber: 4,
     title: "Diagnostic Gap Report",
     subtitle: "Weak, Medium, and Strong classification with cited misconceptions",
-    phaseLabel: "Phase 5 Target",
+    phaseLabel: "Step 4",
   },
   {
     path: "/plan",
@@ -62,7 +62,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     stepNumber: 5,
     title: "Adaptive Revision Plan",
     subtitle: "Priority-weighted daily study blocks synced with re-test outcomes",
-    phaseLabel: "Phase 5 Target",
+    phaseLabel: "Step 5",
   },
   {
     path: "/dashboard",
@@ -71,7 +71,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
     stepNumber: 6,
     title: "Mastery & Progress Dashboard",
     subtitle: "Attempt-over-attempt accuracy trajectories & grounded topic tutor",
-    phaseLabel: "Phase 6 Target",
+    phaseLabel: "Step 6",
   },
 ];
 
@@ -82,7 +82,7 @@ const EXTRA_ROUTE_ITEMS: NavItemConfig[] = [
     shortLabel: "Subjects",
     title: "My Subjects",
     subtitle: "Manage course workspaces, exam dates, and daily study budgets",
-    phaseLabel: "Phase 1.2 Active",
+    phaseLabel: "Courses",
   },
 ];
 
@@ -102,6 +102,20 @@ export function getNavItemForPath(pathname: string): NavItemConfig {
     const materialsItem = NAV_ITEMS.find((item) => item.path === "/materials");
     if (materialsItem) {
       return materialsItem;
+    }
+  }
+
+  if (/^\/subjects\/[^/]+\/topics$/.test(normalized)) {
+    const topicsItem = NAV_ITEMS.find((item) => item.path === "/topics");
+    if (topicsItem) {
+      return topicsItem;
+    }
+  }
+
+  if (/^\/subjects\/[^/]+\/quiz$/.test(normalized)) {
+    const quizItem = NAV_ITEMS.find((item) => item.path === "/quiz");
+    if (quizItem) {
+      return quizItem;
     }
   }
 

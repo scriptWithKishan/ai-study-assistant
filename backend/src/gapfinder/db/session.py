@@ -75,9 +75,7 @@ def build_session_factory(async_engine: AsyncEngine) -> async_sessionmaker[Async
 engine: AsyncEngine = build_async_engine()
 AsyncSessionLocal: async_sessionmaker[AsyncSession] = build_session_factory(engine)
 db_write_lock: asyncio.Lock = asyncio.Lock()
-_loop_write_locks: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = (
-    WeakKeyDictionary()
-)
+_loop_write_locks: WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = WeakKeyDictionary()
 
 
 def get_write_lock() -> asyncio.Lock:

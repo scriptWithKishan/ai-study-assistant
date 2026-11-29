@@ -38,8 +38,16 @@ class RagError(Exception):
         self.status_code = status_code
         self.extra: dict[str, Any] = extra or {}
 
+    @property
+    def error_code(self) -> str:
+        return self.code
+
     def to_payload(self) -> dict[str, Any]:
-        payload: dict[str, Any] = {"detail": self.message, "code": self.code}
+        payload: dict[str, Any] = {
+            "detail": self.message,
+            "code": self.code,
+            "error_code": self.code,
+        }
         payload.update(self.extra)
         return payload
 

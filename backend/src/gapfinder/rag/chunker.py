@@ -64,9 +64,7 @@ def _heading_from_metadata(metadata: dict[str, object], fallback: str) -> str:
     return fallback
 
 
-def _resolve_heading(
-    page_content: str, metadata: dict[str, object], page_heading: str
-) -> str:
+def _resolve_heading(page_content: str, metadata: dict[str, object], page_heading: str) -> str:
     return _heading_from_metadata(metadata, _heading_from_markdown(page_content, page_heading))
 
 

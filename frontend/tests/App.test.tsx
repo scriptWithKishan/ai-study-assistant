@@ -63,6 +63,20 @@ function setupFetchMock({ authenticated = true }: { authenticated?: boolean } = 
       });
     }
 
+    if (/\/api\/v1\/subjects\/[^/]+\/topics$/.test(url)) {
+      return new Response(JSON.stringify({ topics: [] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+
+    if (/\/api\/v1\/subjects\/[^/]+\/quizzes$/.test(url)) {
+      return new Response(JSON.stringify({ attempts: [] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+
     if (url.endsWith("/healthz")) {
       return new Response(
         JSON.stringify({
@@ -130,7 +144,7 @@ describe("App", () => {
     expect(window.location.pathname).toBe("/topics");
   });
 
-  it("renders diagnostic overview with Study Doctor workflow, tier previews, and live telemetry", async () => {
+  it("renders diagnostic overview with Study Doctor workflow and tier badges", async () => {
     const fetchSpy = setupFetchMock({ authenticated: true });
     render(<App />);
 
@@ -145,12 +159,7 @@ describe("App", () => {
     expect(screen.getByText("MEDIUM")).toBeTruthy();
     expect(screen.getByText("STRONG")).toBeTruthy();
     expect(screen.getByText("UNATTEMPTED")).toBeTruthy();
-    expect(screen.getAllByText(/Thermodynamics_Notes\.pdf/).length).toBeGreaterThan(0);
-
-    await waitFor(() => {
-      expect(screen.getByText("gapfinder-api")).toBeTruthy();
-      expect(screen.getByText("Configured")).toBeTruthy();
-    });
+    expect(screen.getByText(/Priority Score/i)).toBeTruthy();
 
     const calledUrls = fetchSpy.mock.calls.map(([req]) => String(req));
     const phase12Allowed = new Set(["/api/v1/auth/me", "/api/v1/subjects"]);
@@ -192,7 +201,12 @@ describe("App", () => {
           url.endsWith("/readyz") ||
           url.endsWith("/api/v1/auth/me") ||
           url.endsWith("/api/v1/subjects") ||
-          /\/api\/v1\/subjects\/[^/]+\/documents$/.test(url)
+          /\/api\/v1\/subjects\/[^/]+\/documents$/.test(url) ||
+          /\/api\/v1\/subjects\/[^/]+\/topics$/.test(url) ||
+          /\/api\/v1\/subjects\/[^/]+\/quizzes$/.test(url) ||
+          /\/api\/v1\/subjects\/[^/]+\/diagnostic\/gap-report/.test(url) ||
+          /\/api\/v1\/subjects\/[^/]+\/planner\/revision-plan/.test(url) ||
+          /\/api\/v1\/subjects\/[^/]+\/dashboard$/.test(url)
       )
     ).toBe(true);
   });

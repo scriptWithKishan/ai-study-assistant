@@ -196,9 +196,7 @@ class GeminiEmbeddingProvider:
             ) from exc
         if isinstance(exc, (EmbeddingUnavailableError, RateLimitedError)):
             raise exc
-        raise EmbeddingUnavailableError(
-            f"Gemini embedding request failed: {exc}"
-        ) from exc
+        raise EmbeddingUnavailableError(f"Gemini embedding request failed: {exc}") from exc
 
     async def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
         if not texts:

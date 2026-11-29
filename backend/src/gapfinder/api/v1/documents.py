@@ -36,9 +36,7 @@ from gapfinder.services.ingestion_service import (
 
 router = APIRouter(tags=["Documents"])
 
-SessionFactoryDep = Annotated[
-    async_sessionmaker[AsyncSession], Depends(get_session_factory)
-]
+SessionFactoryDep = Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)]
 
 
 class DocumentOut(BaseModel):
@@ -132,9 +130,7 @@ async def _count_chunks(db: AsyncSession, document_id: str) -> int:
     return int(
         (
             await db.execute(
-                select(func.count(DocumentChunk.id)).where(
-                    DocumentChunk.document_id == document_id
-                )
+                select(func.count(DocumentChunk.id)).where(DocumentChunk.document_id == document_id)
             )
         ).scalar_one()
     )

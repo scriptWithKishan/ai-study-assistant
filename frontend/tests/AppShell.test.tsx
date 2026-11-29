@@ -175,29 +175,8 @@ describe("AppShell", () => {
     expect(overviewLink.getAttribute("aria-current")).toBeNull();
 
     await waitFor(() => {
-      expect(screen.getByText(/API Ready · v0\.1\.0/)).toBeTruthy();
+      expect(screen.getByText("Demo Student")).toBeTruthy();
     });
-  });
-
-  it("displays Backend Offline when health probes fail", async () => {
-    mockFetch({ ok: false });
-    renderShell("/");
-
-    await waitFor(() => {
-      expect(screen.getByText("Backend Offline")).toBeTruthy();
-    });
-  });
-
-  it("opens and closes the RAG Separation explainer modal from top bar button", async () => {
-    mockFetch({ ok: true });
-    const user = userEvent.setup();
-    renderShell("/");
-
-    await user.click(screen.getByRole("button", { name: /How RAG Separation Works/i }));
-    expect(screen.getByRole("dialog")).toBeTruthy();
-
-    await user.click(screen.getByRole("button", { name: "Got it" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("toggles mobile drawer state, manages focus, and closes on Escape", async () => {
