@@ -12,7 +12,7 @@ from gapfinder.api.v1 import api_v1_router
 from gapfinder.auth.cookies import validate_cookie_settings
 from gapfinder.auth.security import validate_jwt_secret_settings
 from gapfinder.config import settings
-from gapfinder.db import AsyncSessionLocal, dispose_engine
+from gapfinder.db import AsyncSessionLocal, Base, dispose_engine, engine
 from gapfinder.logging_config import configure_logging
 from gapfinder.rag.chroma_store import ChromaStore
 from gapfinder.rag.embeddings import build_embedding_provider
@@ -44,6 +44,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     validate_cookie_settings(settings)
     settings.ensure_directories()
     logger.info("GapFinder AI backend starting (env=%s)", settings.app_env)
+
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    logger.info("Database tables initialized successfully")
 
     app.state.session_factory = AsyncSessionLocal
     app.state.embedding_provider = build_embedding_provider()
