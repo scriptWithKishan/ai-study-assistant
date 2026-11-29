@@ -1,66 +1,68 @@
 import { Link } from "react-router";
 import {
   ArrowRight,
-  CheckCircle2,
-  Database,
-  FolderCheck,
-  KeyRound,
-  RefreshCw,
-  Server,
+  CalendarClock,
+  ClipboardCheck,
+  FileUp,
+  Layers,
+  Network,
   Stethoscope,
-  XCircle,
+  TrendingUp,
 } from "lucide-react";
-import { CitationPill } from "../components/CitationPill";
 import { DiagnosticBadge } from "../components/DiagnosticBadge";
-import { useBackendHealth } from "../lib/health";
-import { SAMPLE_DIAGNOSTIC_PREVIEW } from "../lib/workflow";
 
 const WORKFLOW_LOOP_STEPS = [
-  { step: 1, label: "Upload", detail: "Syllabus, Notes, Papers", path: "/materials" },
-  { step: 2, label: "Topic Map", detail: "Tree & Exam Weightage", path: "/topics" },
-  { step: 3, label: "Quiz", detail: "Stage A/B Grounded", path: "/quiz" },
-  { step: 4, label: "Gap Report", detail: "Weak · Medium · Strong", path: "/gap-report" },
-  { step: 5, label: "Revision Plan", detail: "Priority Daily Blocks", path: "/plan" },
-  { step: 6, label: "Re-test", detail: "EMA & Mastery Delta", path: "/dashboard" },
+  {
+    step: 1,
+    role: "Intake",
+    label: "Materials Intake",
+    detail: "Upload syllabus, lecture notes & past papers",
+    path: "/materials",
+    icon: FileUp,
+  },
+  {
+    step: 2,
+    role: "Taxonomy",
+    label: "Topic Map",
+    detail: "Extracted topic hierarchy & exam weightages",
+    path: "/topics",
+    icon: Network,
+  },
+  {
+    step: 3,
+    role: "Assessment",
+    label: "Diagnostic Quiz",
+    detail: "Stage A retrieval + Stage B cited evaluation",
+    path: "/quiz",
+    icon: ClipboardCheck,
+  },
+  {
+    step: 4,
+    role: "Triage",
+    label: "Gap Report",
+    detail: "Weak, Medium & Strong severity breakdown",
+    path: "/gap-report",
+    icon: Layers,
+  },
+  {
+    step: 5,
+    role: "Remediation",
+    label: "Revision Plan",
+    detail: "Priority-weighted daily study blocks",
+    path: "/plan",
+    icon: CalendarClock,
+  },
+  {
+    step: 6,
+    role: "Evaluation",
+    label: "Retest & Progress",
+    detail: "EMA mastery tracking and score deltas",
+    path: "/dashboard",
+    icon: TrendingUp,
+  },
 ];
 
-function TelemetryCheckRow({
-  label,
-  ok,
-  pending,
-}: {
-  label: string;
-  ok: boolean;
-  pending: boolean;
-}) {
-  return (
-    <div className="flex items-center justify-between rounded-lg border border-border bg-canvas px-3 py-2 text-xs">
-      <span className="font-medium text-ink-muted">{label}</span>
-      {pending ? (
-        <span className="font-medium text-ink-subtle">Checking...</span>
-      ) : ok ? (
-        <span className="inline-flex items-center gap-1 font-semibold text-strong">
-          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Ready
-        </span>
-      ) : (
-        <span className="inline-flex items-center gap-1 font-semibold text-weak">
-          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          Not ready
-        </span>
-      )}
-    </div>
-  );
-}
-
 export function OverviewPage() {
-  const { healthQuery, readyQuery, connectionState, isRefreshing, refetchAll } =
-    useBackendHealth();
-
-  const healthData = healthQuery.data;
-  const readyData = readyQuery.data;
-  const isChecking = isRefreshing;
-
   return (
     <div className="space-y-6">
       <section
@@ -95,229 +97,198 @@ export function OverviewPage() {
           </Link>
         </div>
 
-        <ol
-          aria-label="Six-step diagnostic workflow"
-          className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6"
-        >
-          {WORKFLOW_LOOP_STEPS.map((item) => (
-            <li key={item.step}>
-              <Link
-                to={item.path}
-                className="group flex h-full flex-col justify-between rounded-xl border border-border bg-canvas p-3 transition-colors hover:border-brand/40 hover:bg-brand-soft/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="tabular-nums text-[11px] font-bold uppercase tracking-wider text-brand">
-                    Step {item.step}
-                  </span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="mt-2">
-                  <p className="text-sm font-bold text-ink">{item.label}</p>
-                  <p className="mt-0.5 text-[11px] text-ink-muted">{item.detail}</p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <div className="grid gap-6 xl:grid-cols-3">
-        <section
-          aria-labelledby="diagnostic-hierarchy-heading"
-          className="space-y-4 xl:col-span-2"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2
-                id="diagnostic-hierarchy-heading"
-                className="text-base font-bold tracking-tight text-ink"
-              >
-                Diagnostic Severity Preview (Weak &rarr; Medium &rarr; Strong)
-              </h2>
-              <p className="text-xs text-ink-muted">
-                Illustrative clinical triage card layout pairing mastery tiers, exam weightages,
-                and verified source citations.
-              </p>
-            </div>
-            <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink-subtle">
-              Sample Preview Data
+        <div className="mt-6 border-t border-border/70 pt-5">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
+              Diagnostic Study Cycle · 6 Connected Stages
+            </span>
+            <span className="text-xs text-ink-muted">
+              Select any stage to jump directly into the workspace
             </span>
           </div>
 
-          <div className="space-y-3">
-            {SAMPLE_DIAGNOSTIC_PREVIEW.map((topic) => (
-              <article
-                key={topic.id}
-                className="rounded-xl border border-border bg-surface p-4 shadow-xs transition-colors hover:border-brand/30"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <DiagnosticBadge tier={topic.tier} accuracyPct={topic.accuracyPct} />
-                      <span className="tabular-nums rounded-md border border-border bg-canvas px-2 py-0.5 text-xs font-semibold text-ink-muted">
-                        Exam Weight {topic.examWeightagePct}%
-                      </span>
-                      <span className="tabular-nums text-xs text-ink-subtle">
-                        Priority {topic.priorityScore.toFixed(3)}
-                      </span>
+          <ol
+            aria-label="Six-step diagnostic workflow"
+            className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6"
+          >
+            {WORKFLOW_LOOP_STEPS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.step}>
+                  <Link
+                    to={item.path}
+                    className="group flex h-full flex-col justify-between rounded-xl border border-border bg-canvas p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1.5">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-ink-subtle transition-colors group-hover:border-brand/30 group-hover:bg-brand-soft group-hover:text-brand">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </div>
+                        <span className="tabular-nums rounded-md border border-border bg-surface-muted px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase text-ink-subtle group-hover:border-brand/20 group-hover:bg-brand-soft group-hover:text-brand">
+                          Step 0{item.step}
+                        </span>
+                      </div>
+                      <div className="mt-3">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
+                          {item.role}
+                        </span>
+                        <p className="text-sm font-bold text-ink transition-colors group-hover:text-brand">
+                          {item.label}
+                        </p>
+                        <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+                          {item.detail}
+                        </p>
+                      </div>
                     </div>
 
-                    <h3 className="mt-2.5 text-sm font-bold text-ink">{topic.topicName}</h3>
-                    <p className="text-xs font-medium text-ink-subtle">{topic.parentModule}</p>
-                  </div>
-
-                  <Link
-                    to={topic.actionRoute}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand/40 hover:bg-brand-soft hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                  >
-                    <span>{topic.actionLabel}</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <div className="mt-3 flex items-center justify-end border-t border-border/60 pt-2 text-ink-subtle group-hover:text-brand">
+                      <span className="text-[11px] font-medium opacity-0 transition-opacity group-hover:opacity-100">
+                        Launch
+                      </span>
+                      <ArrowRight
+                        className="ml-1 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </div>
                   </Link>
-                </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
 
-                <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-                  {topic.diagnosticReason}
-                </p>
-
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {topic.citations.map((citation) => (
-                    <CitationPill
-                      key={`${topic.id}-${citation.sourceName}-${citation.pageNumber}`}
-                      sourceName={citation.sourceName}
-                      pageNumber={citation.pageNumber}
-                      sectionHeading={citation.sectionHeading}
-                    />
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="backend-telemetry-heading"
-          className="h-fit rounded-2xl border border-border bg-surface p-5 shadow-xs"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <Server className="h-4 w-4 text-brand" aria-hidden="true" />
-                <h2
-                  id="backend-telemetry-heading"
-                  className="text-sm font-bold tracking-tight text-ink"
-                >
-                  Backend Telemetry
-                </h2>
-              </div>
-              <p className="mt-1 text-xs text-ink-muted">
-                Live FastAPI <code>/healthz</code> &amp; <code>/readyz</code> probes
-              </p>
+      <section
+        aria-labelledby="diagnostic-framework-heading"
+        className="space-y-4"
+      >
+        <div className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+          <div className="border-b border-border pb-4">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+              <Stethoscope className="h-3 w-3" aria-hidden="true" />
+              Diagnostic Methodology
             </div>
-
-            <button
-              type="button"
-              onClick={refetchAll}
-              aria-label="Refresh backend telemetry"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-canvas px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            <h2
+              id="diagnostic-framework-heading"
+              className="mt-2 text-lg font-bold tracking-tight text-ink"
             >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${isChecking ? "animate-spin" : ""}`}
-                aria-hidden="true"
-              />
-              <span>Refresh</span>
-            </button>
-          </div>
-
-          <div className="mt-4 rounded-xl border border-border bg-canvas p-3.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-ink-muted">Connection State</span>
-              <span
-                className={`font-bold uppercase tracking-wide ${
-                  connectionState === "ready"
-                    ? "text-strong"
-                    : connectionState === "degraded"
-                      ? "text-medium"
-                      : connectionState === "offline"
-                        ? "text-weak"
-                        : "text-ink-subtle"
-                }`}
-              >
-                {connectionState}
-              </span>
-            </div>
-
-            <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3 text-xs">
-              <div>
-                <dt className="text-[11px] text-ink-subtle">Service</dt>
-                <dd className="font-semibold text-ink">{healthData?.service ?? "—"}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] text-ink-subtle">Version</dt>
-                <dd className="tabular-nums font-semibold text-ink">
-                  {healthData?.version ?? "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[11px] text-ink-subtle">Environment</dt>
-                <dd className="font-semibold text-ink">{healthData?.environment ?? "—"}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] text-ink-subtle">/readyz Status</dt>
-                <dd className="font-semibold text-ink">{readyData?.status ?? "—"}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="mt-4 space-y-2">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
-              <Database className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-              Persistent Storage &amp; LLM Checks
+              How Tiers, Exam Weightages &amp; Revision Work
+            </h2>
+            <p className="mt-1 text-xs text-ink-muted">
+              GapFinder AI triages study topics through clinical diagnostic logic: pairing mastery thresholds, exam impact, and adaptive revision cycles.
             </p>
-            <TelemetryCheckRow
-              label="SQLite Data Directory"
-              ok={Boolean(readyData?.data_dir_ready)}
-              pending={readyQuery.isLoading}
-            />
-            <TelemetryCheckRow
-              label="ChromaDB Vector Directory"
-              ok={Boolean(readyData?.chroma_dir_ready)}
-              pending={readyQuery.isLoading}
-            />
-            <TelemetryCheckRow
-              label="Uploads Directory"
-              ok={Boolean(readyData?.upload_dir_ready)}
-              pending={readyQuery.isLoading}
-            />
+          </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-border bg-canvas px-3 py-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-medium text-ink-muted">
-                <KeyRound className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" />
-                Gemini API Key
-              </span>
-              {readyQuery.isLoading ? (
-                <span className="font-medium text-ink-subtle">Checking...</span>
-              ) : readyData?.llm_configured ? (
-                <span className="font-semibold text-strong">Configured</span>
-              ) : (
-                <span className="inline-flex items-center gap-1 font-semibold text-medium">
-                  <FolderCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Not set
+          <div className="mt-5 space-y-4">
+            {/* Pillar 1: Diagnostic Mastery Tiers */}
+            <div className="rounded-xl border border-border bg-canvas p-4">
+              <div className="flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand text-xs font-bold text-white">
+                  1
                 </span>
-              )}
+                <h3 className="text-sm font-bold text-ink">
+                  Mastery Tiers &amp; Accuracy Thresholds
+                </h3>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+                Diagnostic quizzes evaluate topic comprehension across multiple-choice questions and rubric derivations. Each topic is categorized into one of three clinical severity tiers:
+              </p>
+
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-weak-border bg-surface p-3 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <DiagnosticBadge tier="WEAK" size="sm" />
+                    <span className="tabular-nums text-[11px] font-bold text-weak">&lt; 50%</span>
+                  </div>
+                  <h4 className="mt-2 text-xs font-bold text-ink">Weak Understanding</h4>
+                  <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+                    Severe conceptual misconceptions or zero recall. Scheduled first for urgent remediation.
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-medium-border bg-surface p-3 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <DiagnosticBadge tier="MEDIUM" size="sm" />
+                    <span className="tabular-nums text-[11px] font-bold text-medium">50% &ndash; 79%</span>
+                  </div>
+                  <h4 className="mt-2 text-xs font-bold text-ink">Medium Comprehension</h4>
+                  <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+                    Basic principles understood, but sign slips, incomplete formulas, or missing rubric steps persist.
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-strong-border bg-surface p-3 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <DiagnosticBadge tier="STRONG" size="sm" />
+                    <span className="tabular-nums text-[11px] font-bold text-strong">&ge; 80%</span>
+                  </div>
+                  <h4 className="mt-2 text-xs font-bold text-ink">Strong Mastery</h4>
+                  <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+                    Solid grounded accuracy and verified derivations. Placed on periodic spaced maintenance.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-2.5 flex items-center gap-2 rounded-lg border border-dashed border-border bg-surface px-3 py-2 text-xs text-ink-muted">
+                <DiagnosticBadge tier="UNATTEMPTED" size="sm" />
+                <span>
+                  New syllabus topics remain <strong>Unattempted</strong> until assessed through a diagnostic quiz.
+                </span>
+              </div>
+            </div>
+
+            {/* Pillar 2: Exam Weightages & Priority Scoring */}
+            <div className="rounded-xl border border-border bg-canvas p-4">
+              <div className="flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand text-xs font-bold text-white">
+                  2
+                </span>
+                <h3 className="text-sm font-bold text-ink">
+                  Exam Weightages &amp; Priority Triage
+                </h3>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+                Not all weak topics carry equal importance. Ingestion analyzes syllabus modules and past paper mark distributions to compute each topic&apos;s exam weightage percentage.
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3">
+                <div className="rounded-md border border-brand/20 bg-brand-soft px-2.5 py-1 text-xs font-mono font-bold text-brand">
+                  Priority Score = (1 &minus; Mastery) &times; Exam Weight
+                </div>
+                <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-ink-muted">
+                  A <strong className="text-weak">Weak topic (30% accuracy)</strong> with a <strong className="text-ink">25% exam weight</strong> receives top triage priority over a weak topic worth only 3%. You never waste revision hours on low-yield material.
+                </p>
+              </div>
+            </div>
+
+            {/* Pillar 3: Adaptive Revision & EMA Retesting */}
+            <div className="rounded-xl border border-border bg-canvas p-4">
+              <div className="flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand text-xs font-bold text-white">
+                  3
+                </span>
+                <h3 className="text-sm font-bold text-ink">
+                  Adaptive Revision &amp; Retest Loops
+                </h3>
+              </div>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-lg border border-border bg-surface p-3">
+                  <p className="text-xs font-bold text-ink">Daily Study Block Allocation</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+                    Your configured daily study time (e.g. 60 min/day) is automatically divided into focused 20&ndash;30 minute blocks targeting highest-urgency gaps first.
+                  </p>
+                </div>
+                <div className="rounded-lg border border-border bg-surface p-3">
+                  <p className="text-xs font-bold text-ink">EMA Retest Convergence</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+                    Every diagnostic re-test recalibrates mastery using Exponential Moving Average (<span className="tabular-nums font-semibold">&alpha; = 0.3</span>). When accuracy reaches 80%, the gap closes and transitions to Strong.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-
-          {connectionState === "offline" && (
-            <p className="mt-4 rounded-lg border border-weak-border bg-weak-bg px-3 py-2 text-xs text-weak">
-              Backend API is unreachable on <code>/healthz</code>. Start FastAPI on port{" "}
-              <span className="tabular-nums">8000</span> or check your Vite proxy target.
-            </p>
-          )}
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

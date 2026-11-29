@@ -72,9 +72,7 @@ async def test_subjects_crud_and_validation(
         owner_id = reg.json()["user"]["id"]
 
         # Validation failures
-        assert (
-            await client.post("/api/v1/subjects", json={"title": "   "})
-        ).status_code == 422
+        assert (await client.post("/api/v1/subjects", json={"title": "   "})).status_code == 422
         assert (
             await client.post(
                 "/api/v1/subjects",

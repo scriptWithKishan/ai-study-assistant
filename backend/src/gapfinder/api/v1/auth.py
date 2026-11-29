@@ -127,9 +127,7 @@ async def login(
     response: Response,
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> AuthResponse:
-    user = (
-        await db.execute(select(User).where(User.email == payload.email))
-    ).scalar_one_or_none()
+    user = (await db.execute(select(User).where(User.email == payload.email))).scalar_one_or_none()
 
     if user is None:
         await verify_dummy_password_async(payload.password)
@@ -192,9 +190,7 @@ async def refresh_session(
 
     async with begin_immediate(db):
         stored_token = (
-            await db.execute(
-                select(RefreshToken).where(RefreshToken.token_hash == token_hash)
-            )
+            await db.execute(select(RefreshToken).where(RefreshToken.token_hash == token_hash))
         ).scalar_one_or_none()
 
         if stored_token is None or stored_token.user_id != token_payload.sub:
@@ -256,9 +252,7 @@ async def logout(
         now = utc_now()
         async with begin_immediate(db):
             stored_token = (
-                await db.execute(
-                    select(RefreshToken).where(RefreshToken.token_hash == token_hash)
-                )
+                await db.execute(select(RefreshToken).where(RefreshToken.token_hash == token_hash))
             ).scalar_one_or_none()
             if stored_token is not None and stored_token.revoked_at is None:
                 stored_token.revoked_at = now

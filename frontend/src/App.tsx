@@ -88,7 +88,9 @@ export default function App() {
               <Route path="/materials" element={<MaterialsPage />} />
               <Route path="/subjects/:subjectId/materials" element={<MaterialsPage />} />
               <Route path="/topics" element={<TopicsPage />} />
+              <Route path="/subjects/:subjectId/topics" element={<TopicsPage />} />
               <Route path="/quiz" element={<QuizPage />} />
+              <Route path="/subjects/:subjectId/quiz" element={<QuizPage />} />
               <Route path="/gap-report" element={<GapReportPage />} />
               <Route path="/plan" element={<RevisionPlanPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />

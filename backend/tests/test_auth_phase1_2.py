@@ -117,9 +117,7 @@ async def test_register_sets_cookies_and_rejects_duplicate_email(
         assert raw_refresh is not None
 
         async with db_session_factory() as session:
-            stored_rt = (
-                await session.execute(select(RefreshToken))
-            ).scalar_one()
+            stored_rt = (await session.execute(select(RefreshToken))).scalar_one()
             assert stored_rt.token_hash != raw_refresh
             assert stored_rt.token_hash == hash_refresh_token(raw_refresh)
 
@@ -356,16 +354,12 @@ async def test_refresh_token_rotation_revocation_and_reuse_detection(
         async with db_session_factory() as session:
             token_1_row = (
                 await session.execute(
-                    select(RefreshToken).where(
-                        RefreshToken.token_hash == hash_refresh_token(rt_1)
-                    )
+                    select(RefreshToken).where(RefreshToken.token_hash == hash_refresh_token(rt_1))
                 )
             ).scalar_one()
             token_2_row = (
                 await session.execute(
-                    select(RefreshToken).where(
-                        RefreshToken.token_hash == hash_refresh_token(rt_2)
-                    )
+                    select(RefreshToken).where(RefreshToken.token_hash == hash_refresh_token(rt_2))
                 )
             ).scalar_one()
             assert token_1_row.revoked_at is not None
@@ -430,9 +424,7 @@ async def test_refresh_token_rotation_revocation_and_reuse_detection(
         async with db_session_factory() as session:
             rt_4_row = (
                 await session.execute(
-                    select(RefreshToken).where(
-                        RefreshToken.token_hash == hash_refresh_token(rt_4)
-                    )
+                    select(RefreshToken).where(RefreshToken.token_hash == hash_refresh_token(rt_4))
                 )
             ).scalar_one()
             rt_4_row.expires_at = datetime.now(UTC) - timedelta(minutes=5)
@@ -477,9 +469,7 @@ async def test_demo_login_seeded_workspace_idempotency_and_reset(
             chunks = (
                 (
                     await session.execute(
-                        select(DocumentChunk).where(
-                            DocumentChunk.subject_id == seeded_subject_id
-                        )
+                        select(DocumentChunk).where(DocumentChunk.subject_id == seeded_subject_id)
                     )
                 )
                 .scalars()
@@ -489,11 +479,7 @@ async def test_demo_login_seeded_workspace_idempotency_and_reset(
             chunk_ids = {c.id for c in chunks}
 
             topics = (
-                (
-                    await session.execute(
-                        select(Topic).where(Topic.subject_id == seeded_subject_id)
-                    )
-                )
+                (await session.execute(select(Topic).where(Topic.subject_id == seeded_subject_id)))
                 .scalars()
                 .all()
             )
@@ -521,9 +507,7 @@ async def test_demo_login_seeded_workspace_idempotency_and_reset(
             attempts = (
                 (
                     await session.execute(
-                        select(QuizAttempt).where(
-                            QuizAttempt.subject_id == seeded_subject_id
-                        )
+                        select(QuizAttempt).where(QuizAttempt.subject_id == seeded_subject_id)
                     )
                 )
                 .scalars()
@@ -574,9 +558,7 @@ async def test_demo_login_seeded_workspace_idempotency_and_reset(
             plans = (
                 (
                     await session.execute(
-                        select(RevisionPlan).where(
-                            RevisionPlan.subject_id == seeded_subject_id
-                        )
+                        select(RevisionPlan).where(RevisionPlan.subject_id == seeded_subject_id)
                     )
                 )
                 .scalars()
@@ -640,11 +622,7 @@ async def test_demo_login_seeded_workspace_idempotency_and_reset(
                 await session.execute(select(User).where(User.email == "student@demo.com"))
             ).scalar_one()
             demo_subjects = (
-                (
-                    await session.execute(
-                        select(Subject).where(Subject.user_id == demo_user_row.id)
-                    )
-                )
+                (await session.execute(select(Subject).where(Subject.user_id == demo_user_row.id)))
                 .scalars()
                 .all()
             )
@@ -714,9 +692,9 @@ async def test_csrf_rejects_prefix_spoof_userinfo_invalid_port_scheme_and_empty_
                 json={"title": "Should Fail"},
                 headers=hdrs,
             )
-            assert (
-                resp.status_code == 403
-            ), f"Expected 403 for headers={hdrs}, got {resp.status_code}"
+            assert resp.status_code == 403, (
+                f"Expected 403 for headers={hdrs}, got {resp.status_code}"
+            )
 
 
 async def test_register_rejects_reserved_demo_email(

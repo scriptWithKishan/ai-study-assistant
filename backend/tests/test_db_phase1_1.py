@@ -494,6 +494,7 @@ async def test_begin_immediate_concurrent_writes_and_rollback(tmp_path: Path) ->
     lock = asyncio.Lock()
 
     try:
+
         async def create_user_concurrent(idx: int) -> None:
             async with write_session(session_factory=session_factory, lock=lock) as session:
                 session.add(
@@ -577,6 +578,7 @@ def test_default_write_lock_works_across_multiple_event_loops(tmp_path: Path) ->
         eng = build_async_engine(f"sqlite+aiosqlite:///{db_path}")
         sf = build_session_factory(eng)
         try:
+
             async def write_one(idx: int) -> None:
                 async with write_session(session_factory=sf) as session:
                     session.add(

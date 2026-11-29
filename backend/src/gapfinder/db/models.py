@@ -217,9 +217,7 @@ class Topic(Base):
         nullable=True,
         index=True,
     )
-    depth: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=0, server_default=text("0")
-    )
+    depth: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
     order_index: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default=text("0")
     )

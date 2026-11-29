@@ -52,10 +52,7 @@ def _normalized_allowed_origins() -> set[str]:
 
 
 def _has_auth_cookies(request: Request) -> bool:
-    return (
-        ACCESS_COOKIE_NAME in request.cookies
-        or REFRESH_COOKIE_NAME in request.cookies
-    )
+    return ACCESS_COOKIE_NAME in request.cookies or REFRESH_COOKIE_NAME in request.cookies
 
 
 async def verify_csrf_origin(request: Request) -> None:

@@ -112,14 +112,21 @@ async function performSingleFlightRefresh(): Promise<boolean> {
   if (!activeRefreshPromise) {
     activeRefreshPromise = (async () => {
       try {
-        const res = await fetch("/api/v1/auth/refresh", {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-        return res.ok;
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 5000) : null;
+        try {
+          const res = await fetch("/api/v1/auth/refresh", {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            signal: controller?.signal,
+          });
+          return res.ok;
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+        }
       } catch {
         return false;
       } finally {
@@ -193,6 +200,8 @@ export const api = {
     apiFetch<T>(path, { ...options, method: "GET" }),
   post: <T>(path: string, body?: unknown, options?: Omit<ApiRequestOptions, "method" | "body">) =>
     apiFetch<T>(path, { ...options, method: "POST", body }),
+  put: <T>(path: string, body?: unknown, options?: Omit<ApiRequestOptions, "method" | "body">) =>
+    apiFetch<T>(path, { ...options, method: "PUT", body }),
   patch: <T>(path: string, body?: unknown, options?: Omit<ApiRequestOptions, "method" | "body">) =>
     apiFetch<T>(path, { ...options, method: "PATCH", body }),
   delete: <T>(path: string, options?: Omit<ApiRequestOptions, "method" | "body">) =>

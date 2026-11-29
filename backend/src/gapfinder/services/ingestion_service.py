@@ -333,9 +333,7 @@ async def process_ingestion(
         storage_path = Path(document.storage_path)
         raw_bytes = await run_in_threadpool(storage_path.read_bytes)
         extension = storage_path.suffix.lower().lstrip(".")
-        parsed: ParsedDocument = await run_in_threadpool(
-            parse_document, raw_bytes, extension
-        )
+        parsed: ParsedDocument = await run_in_threadpool(parse_document, raw_bytes, extension)
 
         await _update_progress(
             session_factory,
@@ -344,9 +342,7 @@ async def process_ingestion(
             progress_pct=25,
             current_step="chunking",
         )
-        chunks: list[TextChunk] = await run_in_threadpool(
-            chunk_document, parsed, document.doc_type
-        )
+        chunks: list[TextChunk] = await run_in_threadpool(chunk_document, parsed, document.doc_type)
         if not chunks:
             raise RagError(
                 ERROR_EMPTY_CONTENT,
@@ -378,9 +374,7 @@ async def process_ingestion(
             if live_document.chroma_sync_status == "DELETING":
                 return None
 
-            await db.execute(
-                delete(DocumentChunk).where(DocumentChunk.document_id == document_id)
-            )
+            await db.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document_id))
             for chunk in chunks:
                 chunk_id = generate_uuid()
                 chunk_vectors.append(
@@ -535,9 +529,7 @@ async def delete_subject_with_purge(
     subject_id = subject.id
     if store is None:
         has_documents = (
-            await db.execute(
-                select(Document.id).where(Document.subject_id == subject_id).limit(1)
-            )
+            await db.execute(select(Document.id).where(Document.subject_id == subject_id).limit(1))
         ).scalar_one_or_none()
         if has_documents is not None:
             raise RagError(
@@ -548,11 +540,7 @@ async def delete_subject_with_purge(
     else:
         async with begin_immediate(db):
             documents = (
-                (
-                    await db.execute(
-                        select(Document).where(Document.subject_id == subject_id)
-                    )
-                )
+                (await db.execute(select(Document).where(Document.subject_id == subject_id)))
                 .scalars()
                 .all()
             )
@@ -584,9 +572,7 @@ async def run_startup_reconciliation(
         stale_jobs = (
             (
                 await db.execute(
-                    select(IngestionJob).where(
-                        IngestionJob.status.in_(("PENDING", "RUNNING"))
-                    )
+                    select(IngestionJob).where(IngestionJob.status.in_(("PENDING", "RUNNING")))
                 )
             )
             .scalars()
@@ -601,9 +587,7 @@ async def run_startup_reconciliation(
         interrupted_documents = (
             (
                 await db.execute(
-                    select(Document).where(
-                        Document.ingestion_status.in_(("PENDING", "INGESTING"))
-                    )
+                    select(Document).where(Document.ingestion_status.in_(("PENDING", "INGESTING")))
                 )
             )
             .scalars()
@@ -620,9 +604,7 @@ async def run_startup_reconciliation(
 
         if interrupted_doc_ids:
             await db.execute(
-                delete(DocumentChunk).where(
-                    DocumentChunk.document_id.in_(interrupted_doc_ids)
-                )
+                delete(DocumentChunk).where(DocumentChunk.document_id.in_(interrupted_doc_ids))
             )
 
     for doc_id in interrupted_doc_ids:
@@ -635,11 +617,7 @@ async def run_startup_reconciliation(
 
     async with session_factory() as db:
         deleting_documents = (
-            (
-                await db.execute(
-                    select(Document).where(Document.chroma_sync_status == "DELETING")
-                )
-            )
+            (await db.execute(select(Document).where(Document.chroma_sync_status == "DELETING")))
             .scalars()
             .all()
         )
