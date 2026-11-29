@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://ai-study-assistant-4s0f.onrender.com/api/:path*"
+    },
+    {
+      "source": "/healthz",
+      "destination": "https://ai-study-assistant-4s0f.onrender.com/healthz"
+    },
+    {
+      "source": "/readyz",
+      "destination": "https://ai-study-assistant-4s0f.onrender.com/readyz"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
